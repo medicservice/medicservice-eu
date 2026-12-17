@@ -11,7 +11,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Chivo+Mono:wght@400;500&family=DM+Serif+Display&family=Montserrat:wght@500;600;700;800&display=swap" rel="stylesheet">
 <!--
   Display TV per la sala d'attesa — VERSIONE VERTICALE (schermo 9:16, es. 1080×1920).
-  Stessi contenuti e stessi dati della versione orizzontale (/display/), letti da /display/data.js.
+  Stessi contenuti e stessi dati della versione orizzontale (/display/), letti da https://medicservice.it/display/data.js (copia locale /display/data.js se il sito non risponde).
 
   La pagina è disegnata su una tela fissa 1080×1920 che si adatta allo schermo.
 
@@ -231,7 +231,12 @@
   <div class="progress"><div class="progress__bar" id="bar"></div></div>
 </div>
 
-<script src="/display/data.js"></script>
+<script src="https://medicservice.it/display/data.js"></script>
+<script>
+  /* Dati letti da medicservice.it (si aggiornano da soli col backoffice). Se il sito non risponde, si usa la copia locale. */
+  if (window.DISPLAY_DATA) { window.DISPLAY_BASE = "https://medicservice.it"; }
+  else { window.DISPLAY_BASE = ""; document.write('<script src="/display/data.js"><\/script>'); }
+</script>
 <script>
 (function () {
   "use strict";
@@ -270,6 +275,7 @@
   fit();
 
   var DATA = window.DISPLAY_DATA;
+  (DATA.doctors || []).forEach(function (d) { if (d.photo && d.photo.charAt(0) === "/") d.photo = window.DISPLAY_BASE + d.photo; });
   var stage = document.getElementById("stage");
   var bar = document.getElementById("bar");
 
@@ -381,7 +387,7 @@
   function show(i) {
     if (i >= seq.length) {
       if ((Date.now() - startedAt) / 36e5 >= CONFIG.reloadAfterHours) {
-        fetch("/display/data.js?v=" + Date.now(), { cache: "no-store" })
+        fetch("https://medicservice.it/display/data.js?v=" + Date.now(), { cache: "no-store" })
           .then(function (r) { if (r.ok) location.reload(); })
           .catch(function () {});
       }
